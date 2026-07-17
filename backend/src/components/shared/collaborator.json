@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_collaborators",
+  "info": {
+    "displayName": "collaborator"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "affiliation": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    }
+  },
+  "config": {}
+}

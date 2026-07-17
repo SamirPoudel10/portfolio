@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_shared_co_authors",
+  "info": {
+    "displayName": "co-author"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "affiliation": {
+      "type": "string"
+    },
+    "profileUrl": {
+      "type": "string"
+    },
+    "isSelf": {
+      "type": "boolean"
+    }
+  },
+  "config": {}
+}

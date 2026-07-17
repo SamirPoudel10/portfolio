@@ -1,0 +1,70 @@
+{
+  "kind": "collectionType",
+  "collectionName": "educations",
+  "info": {
+    "singularName": "education",
+    "pluralName": "educations",
+    "displayName": "Education"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "degree": {
+      "type": "enumeration",
+      "enum": [
+        "Phd",
+        "Master",
+        "Bachelor",
+        "Diploma",
+        "High School",
+        "School"
+      ]
+    },
+    "degreeLabel": {
+      "type": "string"
+    },
+    "field": {
+      "type": "string",
+      "required": true
+    },
+    "institution": {
+      "type": "string"
+    },
+    "location": {
+      "type": "component",
+      "component": "shared.location",
+      "repeatable": true
+    },
+    "startYear": {
+      "type": "date"
+    },
+    "endYear": {
+      "type": "date"
+    },
+    "thesisTitle": {
+      "type": "string"
+    },
+    "advisor": {
+      "type": "string"
+    },
+    "description": {
+      "type": "blocks"
+    },
+    "institutionLogo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "order": {
+      "type": "integer",
+      "unique": true
+    }
+  }
+}

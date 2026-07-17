@@ -1,0 +1,58 @@
+{
+  "kind": "collectionType",
+  "collectionName": "supervisions",
+  "info": {
+    "singularName": "supervision",
+    "pluralName": "supervisions",
+    "displayName": "supervision"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "studentName": {
+      "type": "string"
+    },
+    "degreeLevel": {
+      "type": "enumeration",
+      "enum": [
+        "Bachelor",
+        "Master",
+        "HighSchool"
+      ]
+    },
+    "thesisTitle": {
+      "type": "string"
+    },
+    "startYear": {
+      "type": "integer"
+    },
+    "endYear": {
+      "type": "integer"
+    },
+    "status_student": {
+      "type": "enumeration",
+      "enum": [
+        "ongoing",
+        "graduated"
+      ]
+    },
+    "role": {
+      "type": "enumeration",
+      "enum": [
+        "Supervisor",
+        "Co-Supervisor"
+      ]
+    },
+    "currentPosition": {
+      "type": "string"
+    },
+    "publications": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::publication.publication",
+      "inversedBy": "supervisions"
+    }
+  }
+}

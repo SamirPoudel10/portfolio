@@ -1,0 +1,82 @@
+{
+  "kind": "collectionType",
+  "collectionName": "research_projects",
+  "info": {
+    "singularName": "research-project",
+    "pluralName": "research-projects",
+    "displayName": "ResearchProject"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "description": {
+      "type": "blocks"
+    },
+    "fundingAgency": {
+      "type": "string"
+    },
+    "role": {
+      "type": "enumeration",
+      "enum": [
+        "pi",
+        "co-pi",
+        "researcher",
+        "advisor"
+      ]
+    },
+    "startDate": {
+      "type": "date"
+    },
+    "endDate": {
+      "type": "date"
+    },
+    "statusProject": {
+      "type": "enumeration",
+      "enum": [
+        "ongoing",
+        "completed",
+        "on-hold"
+      ]
+    },
+    "collaborators": {
+      "type": "component",
+      "component": "shared.collaborator",
+      "repeatable": true
+    },
+    "publications": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::publication.publication",
+      "inversedBy": "research_projects"
+    },
+    "images": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "externalLink": {
+      "type": "string"
+    },
+    "featured": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}
