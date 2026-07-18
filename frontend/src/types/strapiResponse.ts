@@ -45,20 +45,20 @@ export type StrapiMediaMultiple = StrapiMedia[];
 export interface BlocksContentChild {
   type: "text";
   text: string;
-  bold?: boolean;
-  italic?: boolean;
-  underline?: boolean;
-  strikethrough?: boolean;
-  code?: boolean;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  strikethrough: boolean;
+  code: boolean;
 }
 
 export interface BlocksContentNode {
   type: string; // "paragraph" | "heading" | "list" | "list-item" | "quote" | "code" | "image" | "link" | ...
-  level?: number; // for headings
-  format?: "ordered" | "unordered"; // for lists
+  level: number; // for headings
+  format: "ordered" | "unordered"; // for lists
   children: (BlocksContentChild | BlocksContentNode)[];
-  url?: string; // for links/images
-  image?: StrapiMedia; // for image nodes
+  url: string; // for links/images
+  image: StrapiMedia; // for image nodes
 }
 
 export type BlocksContent = BlocksContentNode[];
@@ -70,5 +70,25 @@ export interface StrapiEntity {
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
-  locale?: string | null;
+  locale: string | null;
+}
+export interface StrapiPagination {
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  total: number;
+}
+
+export interface StrapiMeta {
+  pagination?: StrapiPagination;
+}
+
+export interface StrapiSingleResponse<T> {
+  data: T;
+  meta: StrapiMeta;
+}
+
+export interface StrapiCollectionResponse<T> {
+  data: T[];
+  meta: StrapiMeta;
 }

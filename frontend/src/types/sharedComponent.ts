@@ -1,39 +1,39 @@
 import type  { StrapiMediaSingle } from "./strapiResponse";
 export interface CoAuthor {
   id: number;
-  name?: string;
-  affiliation?: string;
-  profileUrl?: string;
-  isSelf?: boolean;
+  name: string;
+  affiliation: string;
+  profileUrl: string;
+  isSelf: boolean;
 }
 
 export interface Collaborator {
   id: number;
-  name?: string;
-  affiliation?: string;
-  role?: string;
+  name: string;
+  affiliation: string;
+  role: string;
 }
 
 export interface Location {
   id: number;
-  name?: string;
-  addressLine1?: string;
-  addressLine2?: string;
-  city?: string;
-  state?: string;
-  country?: string;
-  mapUrl?: string;
+  name: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  country: string;
+  mapUrl: string;
 }
 
 export interface Seo {
   id: number;
   /** max length 60 */
-  metaTitle?: string;
+  metaTitle: string;
   /** max length 160 */
-  metaDescription?: string;
-  ogImage?: StrapiMediaSingle;
-  canonicalUrl?: string;
-  noindex?: boolean; // default: false
+  metaDescription: string;
+  ogImage: StrapiMediaSingle;
+  canonicalUrl: string;
+  noindex: boolean; // default: false
 }
 
 export type SocialLinkPlatform =
@@ -47,11 +47,11 @@ export type SocialLinkPlatform =
 
 export interface SocialLink {
   id: number;
-  platform?: SocialLinkPlatform;
-  url?: string;
+  platform: SocialLinkPlatform;
+  url: string;
 }
 
 export interface TagItem {
   id: number;
-  label?: string;
+  label: string;
 }

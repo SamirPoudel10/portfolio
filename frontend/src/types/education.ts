@@ -10,16 +10,16 @@ export type EducationDegree =
   | "School";
 
 export interface Education extends StrapiEntity {
-  degree?: EducationDegree;
-  degreeLabel?: string;
+  degree: EducationDegree;
+  degreeLabel: string;
   field: string; // required
-  institution?: string;
-  location?: Location[]; // repeatable component
-  startYear?: string; // date
-  endYear?: string; // date
-  thesisTitle?: string;
-  advisor?: string;
-  description?: BlocksContent;
-  institutionLogo?: StrapiMediaSingle;
-  order?: number; // unique
+  institution: string;
+  location: Location[]; // repeatable component
+  startYear: string; // date
+  endYear: string; // date
+  thesisTitle: string;
+  advisor: string;
+  description: BlocksContent;
+  institutionLogo: StrapiMediaSingle;
+  order: number; // unique
 }

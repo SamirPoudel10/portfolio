@@ -1,15 +1,9 @@
-import React from "react";
 import { Link } from "@tanstack/react-router";
 import { 
   FaGithub, 
   FaLinkedin, 
-  FaInstagram, 
-  FaYoutube, 
   FaXTwitter, 
-  FaGlobe 
 } from "react-icons/fa6";
-import type { IconType } from "react-icons";
-
 // Data configuration
 const footerLinks = [
   {
@@ -23,15 +17,6 @@ const footerLinks = [
     ],
   },
 ];
-
-const platformIcons: Record<string, IconType> = {
-  github: FaGithub,
-  linkedin: FaLinkedin,
-  instagram: FaInstagram,
-  youtube: FaYoutube,
-  twitter: FaXTwitter,
-  x: FaXTwitter,
-};
 
 function Footer() {
   const currentYear = new Date().getFullYear();

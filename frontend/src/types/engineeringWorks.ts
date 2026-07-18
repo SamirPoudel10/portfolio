@@ -11,10 +11,10 @@ export interface EngineeringWorks extends StrapiEntity {
   techStack: { id: number; label: string }[];
   role: string;
   images: StrapiMedia[];
-  coverImage?: StrapiMedia;
-  repoUrl?: string;
-  demoUrl?: string;
-  schematic?: StrapiMedia;
+  coverImage: StrapiMedia;
+  repoUrl: string;
+  demoUrl: string;
+  schematic: StrapiMedia;
   completedDate: string;
   isOngoing: boolean;
   featured: boolean;

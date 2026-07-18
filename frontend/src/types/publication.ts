@@ -14,24 +14,24 @@ export type PublicationType =
   | " preprint"; // NOTE: leading space present in source schema enum
 
 export interface Publication extends StrapiEntity {
-  title?: string;
-  slug?: string;
-  authors?: CoAuthor[];
-  type?: PublicationType;
+  title: string;
+  slug: string;
+  authors: CoAuthor[];
+  type: PublicationType;
   /** NOTE: capitalization as in source schema field name (journalOrCOnference) */
-  journalOrCOnference?: string;
-  year?: number;
-  volume?: string;
+  journalOrCOnference: string;
+  year: number;
+  volume: string;
   /** NOTE: typo present in source schema field name (issu -> issue) */
   issu?: string;
-  pages?: string;
-  doi?: string;
-  url?: string;
-  pdfFile?: StrapiMediaSingle;
-  abstract?: BlocksContent;
-  citationCount?: number;
-  featured?: boolean; // default: false
-  keywords?: TagItem[];
-  research_projects?: ResearchProject[];
-  supervisions?: Supervision[];
+  pages: string;
+  doi: string;
+  url: string;
+  pdfFile: StrapiMediaSingle;
+  abstract: BlocksContent;
+  citationCount: number;
+  featured: boolean; // default: false
+  keywords: TagItem[];
+  research_projects: ResearchProject[];
+  supervisions: Supervision[];
 }
