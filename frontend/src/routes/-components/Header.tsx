@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
+import { getStrapiMediaThumbnailUrl } from '../../lib/mediaUtils'
 import { useProfile } from '../../lib/useProfile'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -33,21 +34,30 @@ function navLinkProps(link: NavLink) {
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const profile = useProfile()
-  const fullName = profile?.fullName ?? 'Portfolio'
+  const fullName = profile?.fullName ?? 'Anil Kumar Panjiyar'
   const initials = fullName
     .split(' ')
     .map((part) => part[0])
     .join('')
     .slice(0, 2)
     .toUpperCase()
+  const thumbnailUrl = getStrapiMediaThumbnailUrl(profile?.profileImage)
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="group flex items-center gap-2" onClick={() => setMobileOpen(false)}>
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground transition-transform group-hover:scale-105">
-            {initials}
-          </span>
+        <Link to="/" className="group flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>
+          {thumbnailUrl ? (
+            <img
+              src={thumbnailUrl}
+              alt={fullName}
+              className="h-9 w-9 rounded-lg object-cover ring-2 ring-primary/20 transition-transform group-hover:scale-105"
+            />
+          ) : (
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground transition-transform group-hover:scale-105">
+              {initials}
+            </span>
+          )}
           <span className="hidden font-semibold text-foreground sm:inline">{fullName}</span>
         </Link>
 

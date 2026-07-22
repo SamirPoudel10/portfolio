@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowRight, ChevronRight, MapPin } from 'lucide-react'
-import { EngineeringWorkService } from '../lib/services'
 import { formatProfileLocation } from '../lib/locationUtils'
-import { SectionHeading } from './-components/SectionHeading'
+import { getStrapiMediaAlt, getStrapiMediaUrl } from '../lib/mediaUtils'
+import { EngineeringWorkService } from '../lib/services'
 import { useProfile } from '../lib/useProfile'
+import { SectionHeading } from './-components/SectionHeading'
 
 export const Route = createFileRoute('/')({
   loader: () => EngineeringWorkService.getAll(),
@@ -15,47 +16,64 @@ function HomePage() {
   const projects = Route.useLoaderData()
   const featuredProjects = projects.filter((project) => project.featured)
   const locationLabel = formatProfileLocation(profile?.location)
+  const heroImageUrl = getStrapiMediaUrl(profile?.heroImage ?? profile?.profileImage)
 
   return (
     <>
       <section className="border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
-          <div className="max-w-4xl">
-            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              {profile?.fullName}
-            </h1>
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
+          <div className={heroImageUrl ? 'grid gap-12 lg:grid-cols-12 lg:items-center' : 'max-w-4xl'}>
+            <div className={heroImageUrl ? 'lg:col-span-7' : 'max-w-4xl'}>
+              <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+                {profile?.fullName ?? 'Anil Kumar Panjiyar'}
+              </h1>
 
-            <p className="mt-4 text-xl font-semibold text-primary sm:text-2xl">
-              {profile?.title}
-            </p>
-
-            {locationLabel ? (
-              <p className="mt-3 flex items-center gap-2 text-base text-muted-foreground">
-                <MapPin className="h-4 w-4 shrink-0 text-primary" />
-                {locationLabel}
+              <p className="mt-4 text-xl font-semibold text-primary sm:text-2xl">
+                {profile?.title}
               </p>
-            ) : null}
 
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              {profile?.tagLine}
-            </p>
+              {locationLabel ? (
+                <p className="mt-3 flex items-center gap-2 text-base text-muted-foreground">
+                  <MapPin className="h-4 w-4 shrink-0 text-primary" />
+                  {locationLabel}
+                </p>
+              ) : null}
 
-            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-              <Link
-                to="/projects"
-                search={{ category: 'all' }}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-              >
-                View My Work
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
-              >
-                Schedule a Conversation
-              </Link>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+                {profile?.tagLine}
+              </p>
+
+              <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+                <Link
+                  to="/projects"
+                  search={{ category: 'all' }}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  View My Work
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+                >
+                  Schedule a Conversation
+                </Link>
+              </div>
             </div>
+
+            {heroImageUrl ? (
+              <div className="lg:col-span-5 flex justify-center">
+                <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-2xl shadow-primary/10 transition-all hover:border-primary/40">
+                  <div className="overflow-hidden rounded-xl bg-muted aspect-[4/5] sm:aspect-square lg:aspect-[4/5]">
+                    <img
+                      src={heroImageUrl}
+                      alt={getStrapiMediaAlt(profile?.heroImage ?? profile?.profileImage, profile?.fullName ?? 'Hero Image')}
+                      className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-105"
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
