@@ -1,14 +1,41 @@
+import type { ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
-import { MapPin } from 'lucide-react'
-import { FaGithub, FaLinkedin, FaXTwitter } from 'react-icons/fa6'
+import { Globe, MapPin } from 'lucide-react'
+import {
+  FaFacebook,
+  FaGithub,
+  FaGoogleScholar,
+  FaInstagram,
+  FaLinkedin,
+  FaResearchgate,
+  FaXTwitter,
+} from 'react-icons/fa6'
 import { formatProfileLocation } from '../../lib/locationUtils'
 import { useProfile } from '../../lib/useProfile'
 
-const socialIcons = {
+const socialIcons: Record<string, ComponentType<{ className?: string }>> = {
   github: FaGithub,
   linkedin: FaLinkedin,
   twitter: FaXTwitter,
-} as const
+  x: FaXTwitter,
+  'google-scholar': FaGoogleScholar,
+  googlescholar: FaGoogleScholar,
+  researchgate: FaResearchgate,
+  instagram: FaInstagram,
+  facebook: FaFacebook,
+}
+
+function getSocialIcon(platform: string): ComponentType<{ className?: string }> {
+  const normalized = platform.trim().toLowerCase()
+  if (normalized.includes('twitter') || normalized === 'x') return FaXTwitter
+  if (normalized.includes('scholar')) return FaGoogleScholar
+  if (normalized.includes('researchgate')) return FaResearchgate
+  if (normalized.includes('linkedin')) return FaLinkedin
+  if (normalized.includes('github')) return FaGithub
+  if (normalized.includes('instagram')) return FaInstagram
+  if (normalized.includes('facebook')) return FaFacebook
+  return socialIcons[normalized] ?? Globe
+}
 
 export function Footer() {
   const year = new Date().getFullYear()
@@ -93,11 +120,10 @@ export function Footer() {
 
           <div className="space-y-3">
             <p className="text-sm font-semibold uppercase tracking-wider text-foreground">Connect</p>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-2.5">
               {socialLinks.map((link) => {
-                const platform = link.platform.trim() as keyof typeof socialIcons
-                const Icon = socialIcons[platform as 'github' | 'linkedin' | 'twitter']
-                if (!Icon) return null
+                if (!link.url) return null
+                const Icon = getSocialIcon(link.platform)
 
                 return (
                   <a
@@ -105,7 +131,8 @@ export function Footer() {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={platform}
+                    aria-label={link.platform}
+                    title={link.platform}
                     className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:text-primary"
                   >
                     <Icon className="h-4 w-4" />
@@ -113,12 +140,14 @@ export function Footer() {
                 )
               })}
             </div>
-            <a
-              href={`mailto:${email}`}
-              className="block text-sm text-muted-foreground transition-colors hover:text-primary"
-            >
-              {email}
-            </a>
+            {email ? (
+              <a
+                href={`mailto:${email}`}
+                className="block text-sm text-muted-foreground transition-colors hover:text-primary"
+              >
+                {email}
+              </a>
+            ) : null}
           </div>
         </div>
 
