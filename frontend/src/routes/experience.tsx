@@ -23,7 +23,7 @@ function ExperiencePage() {
       <SectionHeading
         eyebrow="Experience"
         title="Career timeline"
-        description="Senior engineering roles where I've led architecture, scaled teams, and delivered measurable business outcomes."
+        description="Electrical engineering roles where I've led power system designs, managed technical teams, and executed major engineering projects."
       />
 
       <div className="relative">

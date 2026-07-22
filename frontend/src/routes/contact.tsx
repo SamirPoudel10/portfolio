@@ -228,7 +228,7 @@ function ContactPage() {
         title="Let's build something impactful"
         description={
           profile?.tagLine ||
-          'Whether you are hiring for a senior engineering role, need architecture consulting, or want to collaborate — I would love to hear from you.'
+          'Whether you are looking for an electrical engineering consultant, need power system & grid architecture advisory, or want to collaborate — I would love to hear from you.'
         }
       />
 
