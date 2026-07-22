@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowRight, Compass, Layers, MapPin, Users } from 'lucide-react'
 import { AwardService, EducationService } from '../lib/services'
 import { formatProfileLocation } from '../lib/locationUtils'
+import { getStrapiMediaAlt, getStrapiMediaUrl } from '../lib/mediaUtils'
 import { useProfile } from '../lib/useProfile'
 import { BlocksContentRenderer } from './-components/BlocksContentRenderer'
 import { CvSection } from './-components/CvSection'
@@ -23,25 +24,43 @@ function AboutPage() {
   const engineeringPhilosophy = profile?.engineeringPhilosophy ?? []
   const skillGroups = profile?.skillGroups ?? []
   const locationLabel = formatProfileLocation(profile?.location)
+  const heroImageUrl = getStrapiMediaUrl(profile?.heroImage ?? profile?.profileImage)
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <SectionHeading
-        eyebrow="About"
-        title={`Hi, I'm ${profile?.fullName.split(' ')[0] ?? 'there'}`}
-        description={profile?.shortBio ?? ''}
-      />
+      <div className="mb-20 grid gap-12 lg:grid-cols-12 lg:items-start">
+        <div className={heroImageUrl ? 'lg:col-span-7' : 'lg:col-span-12'}>
+          <SectionHeading
+            eyebrow="About"
+            title={`Hi, I'm ${profile?.fullName.split(' ')[0] ?? 'there'}`}
+            description={profile?.shortBio ?? ''}
+          />
 
-      {locationLabel ? (
-        <p className="-mt-10 mb-16 flex items-center gap-2 text-sm text-muted-foreground">
-          <MapPin className="h-4 w-4 shrink-0 text-primary" />
-          {locationLabel}
-        </p>
-      ) : (
-        <div className="mb-16" />
-      )}
-      <div className="max-w-3xl">
-        {profile?.bio?.length ? <BlocksContentRenderer content={profile.bio} /> : null}
+          {locationLabel ? (
+            <p className="-mt-6 mb-8 flex items-center gap-2 text-sm text-muted-foreground">
+              <MapPin className="h-4 w-4 shrink-0 text-primary" />
+              {locationLabel}
+            </p>
+          ) : null}
+
+          <div className="mt-6">
+            {profile?.bio?.length ? <BlocksContentRenderer content={profile.bio} /> : null}
+          </div>
+        </div>
+
+        {heroImageUrl ? (
+          <div className="lg:col-span-5 flex justify-center lg:sticky lg:top-24">
+            <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-2xl shadow-primary/10 transition-all hover:border-primary/40">
+              <div className="overflow-hidden rounded-xl bg-muted aspect-[4/5] sm:aspect-square lg:aspect-[4/5]">
+                <img
+                  src={heroImageUrl}
+                  alt={getStrapiMediaAlt(profile?.heroImage ?? profile?.profileImage, profile?.fullName ?? 'Hero Image')}
+                  className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-105"
+                />
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <section className="mb-20">
