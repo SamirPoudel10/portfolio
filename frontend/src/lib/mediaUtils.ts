@@ -12,7 +12,22 @@ export function getStrapiMediaUrl(media: StrapiMediaSingle | undefined | null): 
   return origin ? `${origin}${path}` : path
 }
 
-export function getStrapiMediaAlt(media: StrapiMediaSingle, fallback = 'Image'): string {
+export function getStrapiMediaThumbnailUrl(media: StrapiMediaSingle | undefined | null): string | null {
+  if (!media) return null
+
+  const thumbnailUrl = media.formats?.thumbnail?.url || media.url
+  if (!thumbnailUrl) return null
+
+  if (thumbnailUrl.startsWith('http://') || thumbnailUrl.startsWith('https://')) {
+    return thumbnailUrl
+  }
+
+  const origin = ((import.meta.env.VITE_BACKEND_URL as string | undefined) ?? '').replace(/\/$/, '')
+  const path = thumbnailUrl.startsWith('/') ? thumbnailUrl : `/${thumbnailUrl}`
+  return origin ? `${origin}${path}` : path
+}
+
+export function getStrapiMediaAlt(media: StrapiMediaSingle | undefined | null, fallback = 'Image'): string {
   return media?.alternativeText || media?.name || fallback
 }
 

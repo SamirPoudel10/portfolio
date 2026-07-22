@@ -1,5 +1,7 @@
-import { createRootRoute, Outlet, ScrollRestoration } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { createRootRoute, Outlet, ScrollRestoration, useLoaderData } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/router-devtools'
+import { getStrapiMediaThumbnailUrl } from '../lib/mediaUtils'
 import { ProfileService } from '../lib/services'
 import { ThemeProvider } from '../lib/ThemeProvider'
 import { Footer } from './-components/Footer'
@@ -11,6 +13,30 @@ export const Route = createRootRoute({
 })
 
 function RootLayout() {
+  const profile = useLoaderData({ from: '__root__' })
+
+  useEffect(() => {
+    const fullName = profile?.fullName ?? 'Anil Kumar Panjiyar'
+    const title = profile?.title
+    document.title = title ? `${fullName} - ${title}` : `${fullName} | Portfolio`
+
+    const thumbnailUrl = getStrapiMediaThumbnailUrl(profile?.profileImage)
+    if (thumbnailUrl) {
+      let iconLink = document.querySelector<HTMLLinkElement>("link[rel~='icon']")
+      if (!iconLink) {
+        iconLink = document.createElement('link')
+        iconLink.rel = 'icon'
+        document.head.appendChild(iconLink)
+      }
+      iconLink.href = thumbnailUrl
+
+      let appleIcon = document.querySelector<HTMLLinkElement>("link[rel='apple-touch-icon']")
+      if (appleIcon) {
+        appleIcon.href = thumbnailUrl
+      }
+    }
+  }, [profile])
+
   return (
     <ThemeProvider>
       <div className="flex min-h-screen flex-col bg-background text-foreground">

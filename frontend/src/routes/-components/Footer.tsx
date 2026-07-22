@@ -13,7 +13,7 @@ const socialIcons = {
 export function Footer() {
   const year = new Date().getFullYear()
   const profile = useProfile()
-  const fullName = profile?.fullName ?? 'Portfolio'
+  const fullName = profile?.fullName ?? 'Anil Kumar Panjiyar'
   const title = profile?.title ?? ''
   const email = profile?.email ?? ''
   const socialLinks = profile?.socialLinks ?? []
