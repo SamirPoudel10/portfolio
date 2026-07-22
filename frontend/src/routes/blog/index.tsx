@@ -36,8 +36,7 @@ function BlogIndexPage() {
           Engineering insights & architecture notes
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-          Technical writing on distributed systems, platform engineering, and engineering leadership
-          from production experience.
+          Technical writing on power systems, renewable grid integration, smart grid controls, and electrical engineering leadership from real-world project experience.
         </p>
       </div>
 

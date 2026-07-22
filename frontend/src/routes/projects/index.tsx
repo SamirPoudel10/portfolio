@@ -31,7 +31,7 @@ function ProjectsPage() {
           Engineering portfolio
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-          Production systems, platform architecture, and cross-disciplinary engineering work — filter by
+          Power grid infrastructure, renewable energy systems, microgrids, and electrical engineering work — filter by
           category to explore specific domains.
         </p>
       </div>

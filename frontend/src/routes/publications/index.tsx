@@ -65,8 +65,8 @@ function PublicationsPage() {
           Research publications & papers
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-          Peer-reviewed journal articles, conference papers, and preprints spanning distributed systems,
-          healthcare informatics, and platform engineering.
+          Peer-reviewed journal articles, conference papers, and preprints spanning power systems,
+          renewable grid integration, microgrids, and high-voltage electrical engineering.
         </p>
       </div>
 

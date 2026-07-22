@@ -19,7 +19,7 @@ function SupervisionPage() {
       <SectionHeading
         eyebrow="Supervision"
         title="Student supervision"
-        description="Thesis and capstone supervision across Bachelor's and Master's programs in computer science and engineering."
+        description="Thesis and capstone supervision across Bachelor's and Master's programs in electrical engineering."
       />
 
       <div className="mb-10 grid gap-4 sm:grid-cols-3">

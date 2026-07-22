@@ -81,8 +81,8 @@ function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <SectionHeading
           eyebrow="Featured Work"
-          title="Systems built for scale, reliability, and impact"
-          description="A selection of production platforms I've architected — from event-sourced financial ledgers to HIPAA-compliant healthcare sync engines."
+          title="Power systems engineered for reliability, safety, and scale"
+          description="A selection of power systems, renewable grid integrations, and high-voltage electrical engineering solutions I've engineered and designed."
         />
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -143,9 +143,9 @@ function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-3">
             {[
-              { value: '12+', label: 'Years engineering at scale' },
-              { value: '$2.4B', label: 'Annual transaction volume led' },
-              { value: '40+', label: 'Engineers mentored to senior+' },
+              { value: '12+', label: 'Years in electrical engineering' },
+              { value: '500+ MW', label: 'Grid power capacity integrated' },
+              { value: '40+', label: 'Engineers & technical teams led' },
             ].map((stat) => (
               <div
                 key={stat.label}

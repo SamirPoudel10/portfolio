@@ -62,7 +62,7 @@ function ResearchHubPage() {
       <SectionHeading
         eyebrow="Research and Academia"
         title="Research portfolio"
-        description="Funded research projects, publications, teaching, and student supervision spanning distributed systems, healthcare informatics, and formal methods."
+        description="Funded research projects, publications, teaching, and student supervision spanning power systems, renewable grid integration, microgrids, and smart control systems."
       />
 
       <div className="mb-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -92,7 +92,7 @@ function ResearchHubPage() {
       <SectionHeading
         eyebrow="Projects"
         title="Research projects"
-        description="Funded research spanning edge computing, healthcare interoperability, and formal verification."
+        description="Funded research spanning power grid stability, renewable energy integration, microgrid controls, and high-voltage protection."
       />
 
       <div className="space-y-6">

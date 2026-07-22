@@ -18,7 +18,7 @@ function CoursesPage() {
       <SectionHeading
         eyebrow="Teaching"
         title="Courses taught"
-        description="Graduate and undergraduate courses in distributed systems, cloud architecture, and software engineering."
+        description="Graduate and undergraduate courses in electrical circuits, power systems, renewable energy, and control engineering."
       />
 
       <div className="grid gap-6 lg:grid-cols-2">

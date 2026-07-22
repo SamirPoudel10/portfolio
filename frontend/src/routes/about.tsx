@@ -74,7 +74,7 @@ function AboutPage() {
         <SectionHeading
           eyebrow="Education"
           title="Academic background"
-          description="Formal training in computer science and engineering fundamentals."
+          description="Formal training in electrical engineering and power systems fundamentals."
         />
 
         <div className="grid gap-6 md:grid-cols-2">
@@ -132,7 +132,7 @@ function AboutPage() {
         <SectionHeading
           eyebrow="Expertise"
           title="Core technical skills & tooling"
-          description="Technologies and practices I use to design, build, and operate production systems."
+          description="Technologies, simulation tools, and standards I use to design, analyze, and operate electrical power systems."
         />
          {skillGroups && 
         <div className="grid gap-6 lg:grid-cols-2">
@@ -160,7 +160,7 @@ function AboutPage() {
         <div>
           <p className="font-semibold text-foreground">Interested in working together?</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            I am open to senior engineering roles, architecture consulting, and advisory engagements.
+            I am open to electrical engineering consulting, power system design, and technical advisory engagements.
           </p>
         </div>
         <Link
