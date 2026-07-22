@@ -1,12 +1,17 @@
-// lib/services/awardService.ts
-import { strapiClient } from "../strapiClient"
-import type { Award } from "../../types/award"
+import type { Award } from '../../types/award'
+import { awardCollection } from '../strapiClient'
 
 export const AwardService = {
   async getAll(): Promise<Award[]> {
-    const res = await strapiClient
-      .collection("awards")
-      .find({ sort: ["year:desc"] })
-    return res.data as unknown as Award[]
+    try {
+      const res = await awardCollection.find({
+        sort: ['year:desc'],
+        populate: '*',
+      })
+      return res.data as unknown as Award[]
+    } catch (error) {
+      console.error('Failed to fetch awards:', error)
+      throw error
+    }
   },
 }

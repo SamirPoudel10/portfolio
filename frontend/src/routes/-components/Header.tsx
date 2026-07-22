@@ -1,77 +1,134 @@
-import  { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { ImBlog } from "react-icons/im";
-import {
-  AiOutlineHome,
-  AiOutlineFundProjectionScreen,
-  AiOutlineUser,
-  AiOutlineMail, // Added Contact icon
-} from "react-icons/ai";
+import { Link } from '@tanstack/react-router'
+import { Menu, X } from 'lucide-react'
+import { useState } from 'react'
+import { useProfile } from '../../lib/useProfile'
+import { ThemeToggle } from './ThemeToggle'
 
-const navLinks = [
-  { to: "/", label: "Home", icon: AiOutlineHome },
-  { to: "/about", label: "About", icon: AiOutlineUser },
-  { to: "/project", label: "Projects", icon: AiOutlineFundProjectionScreen },
-  { to: "/blog", label: "Blogs", icon: ImBlog },
-  { to: "/contact", label: "Contact", icon: AiOutlineMail }, // Added Contact link
-];
+type NavLink =
+  | { to: '/'; label: string; exact: true }
+  | { to: '/about'; label: string; exact: false }
+  | { to: '/projects'; label: string; exact: false; search: { category: 'all' } }
+  | { to: '/research'; label: string; exact: false }
+  | { to: '/blog'; label: string; exact: false; search: { category: 'all' } }
+  | { to: '/experience'; label: string; exact: false }
+  | { to: '/contact'; label: string; exact: false }
 
-function NavBar() {
-  const [expanded, setExpanded] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+const navLinks: NavLink[] = [
+  { to: '/', label: 'Home', exact: true },
+  { to: '/about', label: 'About', exact: false },
+  { to: '/projects', label: 'Projects', exact: false, search: { category: 'all' } },
+  { to: '/research', label: 'Research and Academia', exact: false },
+  { to: '/blog', label: 'Blog', exact: false, search: { category: 'all' } },
+  { to: '/experience', label: 'Experience', exact: false },
+  { to: '/contact', label: 'Contact', exact: false },
+]
 
-  useEffect(() => {
-    const scrollHandler = () => setScrolled(window.scrollY >= 20);
-    window.addEventListener("scroll", scrollHandler);
-    return () => window.removeEventListener("scroll", scrollHandler);
-  }, []);
-
-  return (
-    <nav
-      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
-        scrolled ? "bg-background/95 shadow-md backdrop-blur" : "bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
-        {/* Brand */}
-        <Link to="/" className="flex items-center">
-          <img src="akp-logo.svg" alt="brand" className="h-10 w-auto" />
-        </Link>
-
-        {/* Mobile toggle */}
-        <button
-          type="button"
-          aria-controls="responsive-nav"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((prev) => !prev)}
-          className="flex flex-col gap-1.5 md:hidden text-foreground"
-        >
-          <span className="h-0.5 w-6 bg-current" />
-          <span className="h-0.5 w-6 bg-current" />
-          <span className="h-0.5 w-6 bg-current" />
-        </button>
-
-        {/* Links */}
-        <div
-          id="responsive-nav"
-          className={`${
-            expanded ? "flex" : "hidden"
-          } absolute left-0 top-full w-full flex-col gap-1 bg-background px-4 pb-4 shadow-md md:static md:flex md:w-auto md:flex-row md:items-center md:gap-6 md:bg-transparent md:p-0 md:shadow-none`}
-        >
-          {navLinks.map(({ to, label, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              onClick={() => setExpanded(false)}
-              className="flex items-center gap-1.5 py-2 text-sm font-medium text-foreground/80 transition-colors hover:text-primary md:py-0"
-            >
-              <Icon className="mb-0.5" /> {label}
-            </Link>
-          ))}
-        </div>
-      </div>
-    </nav>
-  );
+function navLinkProps(link: NavLink) {
+  if (link.to === '/projects' || link.to === '/blog') {
+    return { to: link.to, search: link.search }
+  }
+  return { to: link.to }
 }
 
-export default NavBar;
+export function Header() {
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const profile = useProfile()
+  const fullName = profile?.fullName ?? 'Portfolio'
+  const initials = fullName
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link to="/" className="group flex items-center gap-2" onClick={() => setMobileOpen(false)}>
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground transition-transform group-hover:scale-105">
+            {initials}
+          </span>
+          <span className="hidden font-semibold text-foreground sm:inline">{fullName}</span>
+        </Link>
+
+        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main navigation">
+          {navLinks.map((link) => (
+            <Link
+              key={link.to}
+              {...navLinkProps(link)}
+              activeOptions={{ exact: 'exact' in link ? link.exact : false }}
+              className="rounded-md px-2.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground xl:px-3"
+              activeProps={{
+                className:
+                  'rounded-md px-2.5 py-2 text-sm font-medium text-primary bg-primary/10 transition-colors xl:px-3',
+              }}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-3 xl:flex">
+          <ThemeToggle />
+          <Link
+            to="/contact"
+            className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Get in Touch
+          </Link>
+        </div>
+
+        <div className="flex items-center gap-2 xl:hidden">
+          <ThemeToggle />
+          <button
+          type="button"
+          className="inline-flex items-center justify-center rounded-md p-2 text-foreground xl:hidden"
+          aria-expanded={mobileOpen}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          onClick={() => setMobileOpen((open) => !open)}
+        >
+          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+        </div>
+      </div>
+
+      {mobileOpen ? (
+        <nav
+          className="border-t border-border/60 bg-background px-4 py-4 xl:hidden"
+          aria-label="Mobile navigation"
+        >
+          <ul className="flex flex-col gap-1">
+            {navLinks.map((link) => (
+              <li key={link.to}>
+                <Link
+                  {...navLinkProps(link)}
+                  activeOptions={{ exact: 'exact' in link ? link.exact : false }}
+                  className="block rounded-md px-3 py-2.5 text-base font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  activeProps={{
+                    className:
+                      'block rounded-md px-3 py-2.5 text-base font-medium text-primary bg-primary/10',
+                  }}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            <li className="flex justify-center pt-2">
+              <ThemeToggle />
+            </li>
+            <li className="pt-2">
+              <Link
+                to="/contact"
+                className="block rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
+                onClick={() => setMobileOpen(false)}
+              >
+                Get in Touch
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      ) : null}
+    </header>
+  )
+}

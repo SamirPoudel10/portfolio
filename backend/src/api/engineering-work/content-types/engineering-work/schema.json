@@ -20,24 +20,18 @@
       "targetField": "title",
       "required": true
     },
-    "category": {
-      "type": "enumeration",
-      "enum": ["hardware", "software", "firmware", "mechanical", "mixed"],
-      "required": true,
-      "default": "mixed"
-    },
     "summary": {
       "type": "text",
-      "required": true,
-      "maxLength": 280
+      "maxLength": 280,
+      "required": true
     },
     "description": {
       "type": "blocks"
     },
     "techStack": {
       "type": "component",
-      "repeatable": true,
-      "component": "shared.tag-item"
+      "component": "shared.tag-item",
+      "repeatable": true
     },
     "role": {
       "type": "string"
@@ -45,23 +39,24 @@
     "images": {
       "type": "media",
       "multiple": true,
-      "allowedTypes": ["images"]
+      "allowedTypes": [
+        "images"
+      ]
     },
     "coverImage": {
       "type": "media",
       "multiple": false,
-      "allowedTypes": ["images"]
-    },
-    "repoUrl": {
-      "type": "string"
-    },
-    "demoUrl": {
-      "type": "string"
+      "allowedTypes": [
+        "images"
+      ]
     },
     "schematic": {
       "type": "media",
       "multiple": false,
-      "allowedTypes": ["files", "images"]
+      "allowedTypes": [
+        "files",
+        "images"
+      ]
     },
     "completedDate": {
       "type": "date"
@@ -73,6 +68,12 @@
     "featured": {
       "type": "boolean",
       "default": false
+    },
+    "project_category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::project-category.project-category",
+      "inversedBy": "engineering_works"
     }
   }
 }

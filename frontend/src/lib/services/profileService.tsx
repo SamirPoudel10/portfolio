@@ -1,24 +1,30 @@
-import type { Profile } from "../../types/profile"
-import { profileSingle } from "../strapiClient" // Ensure this points to where your client is exported
+import type { Profile } from '../../types/profile'
+import { profileSingle } from '../strapiClient'
 
 export const ProfileService = {
   async getProfile(): Promise<Profile | null> {
     try {
-      // Single types in the Strapi SDK are fetched using find()
       const response = await profileSingle.find({
-        populate: '*',
+        populate: {
+          profileImage: true,
+          heroImage: true,
+          cvFile: true,
+          location: true,
+          socialLinks: true,
+          engineeringPhilosophy: true,
+          skillGroups: {
+            populate: ['items'],
+          },
+          seo: {
+            populate: ['ogImage'],
+          },
+        },
       })
-      
-      // Strapi SDK v4+ typically returns the result directly for find() on single types
-      // or within a 'data' property depending on your specific version/setup.
-      const setting = response.data || response
-      console.log(setting)
-      return setting as Profile | null
-     
+      const profile = response.data ?? response
+      return profile as Profile | null
     } catch (error) {
-      console.error("Failed to fetch profile:", error)
-      console.log(error)
-      return null
+      console.error('Failed to fetch profile:', error)
+      throw error
     }
   },
 }

@@ -1,94 +1,145 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { ProfileService } from "../lib/services/profileService"
-import type { Profile } from "../types/profile"
-import { SectionHeading } from "./-components/SectionHeading"
-import { BlocksRenderer } from "./-components/blockContentRenderer"
-import type { BlocksContent } from "../types/strapiResponse"
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { ArrowRight, ChevronRight, MapPin } from 'lucide-react'
+import { EngineeringWorkService } from '../lib/services'
+import { formatProfileLocation } from '../lib/locationUtils'
+import { SectionHeading } from './-components/SectionHeading'
+import { useProfile } from '../lib/useProfile'
 
 export const Route = createFileRoute('/')({
-  loader: async () => await ProfileService.getProfile(),
-  component: Index,
+  loader: () => EngineeringWorkService.getAll(),
+  component: HomePage,
 })
 
-function Index() {
-  const profile = Route.useLoaderData();
-
-  // 1. Guard clause: Handle the case where profile is null or loading
-  if (!profile) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <p>Loading or profile not found...</p>
-      </div>
-    );
-  }
-
-  // 2. Now it is safe to access profile.bio
-  return (
-    <div className="min-h-screen bg-background pt-[var(--nav-h)] lg:grid lg:grid-cols-[340px_1fr]">
-      <Sidebar profile={profile} />
-      <main className="lg:col-start-2">
-        <About bio={profile.bio} />
-      </main>
-    </div>
-  );
-}
-function Sidebar({ profile }: { profile: Profile }) {
-  // Extracting the first location from the array if it exists
-  const primaryLocation = profile.location?.[0];
+function HomePage() {
+  const profile = useProfile()
+  const projects = Route.useLoaderData()
+  const featuredProjects = projects.filter((project) => project.featured)
+  const locationLabel = formatProfileLocation(profile?.location)
 
   return (
-    <aside className="border-b border-border px-8 py-12 lg:sticky lg:top-[var(--nav-h)] lg:flex lg:h-[calc(100vh-var(--nav-h))] lg:flex-col lg:justify-between lg:border-b-0 lg:border-r lg:py-16">
-      <div>
-        {/* Updated: using the location component's name or city */}
-        {primaryLocation && (
-          <p className="font-mono text-xs tracking-widest text-primary uppercase">
-            {primaryLocation.city}, {primaryLocation.country}
-          </p>
-        )}
-        
-        <h1 className="mt-5 font-serif text-4xl leading-[1.1] text-foreground">{profile.fullName}</h1>
-        <p className="mt-2 text-base text-muted-foreground">{profile.title}</p>
-        <p className="mt-6 max-w-xs text-sm leading-relaxed text-muted-foreground">{profile.shortBio}</p>
-        
-        {/* Updated: using researchInterest (singular as per your schema) */}
-        {profile.researchInterest && (
-          <div className="mt-6 flex flex-wrap gap-2">
-            {profile.researchInterest.map((interest) => (
-              <span key={interest.id} className="rounded-full border border-border px-3 py-1 font-mono text-[0.68rem] tracking-wide text-muted-foreground uppercase">
-                {interest.label}
-              </span>
+    <>
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+          <div className="max-w-4xl">
+            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              {profile?.fullName}
+            </h1>
+
+            <p className="mt-4 text-xl font-semibold text-primary sm:text-2xl">
+              {profile?.title}
+            </p>
+
+            {locationLabel ? (
+              <p className="mt-3 flex items-center gap-2 text-base text-muted-foreground">
+                <MapPin className="h-4 w-4 shrink-0 text-primary" />
+                {locationLabel}
+              </p>
+            ) : null}
+
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+              {profile?.tagLine}
+            </p>
+
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+              <Link
+                to="/projects"
+                search={{ category: 'all' }}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                View My Work
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+              >
+                Schedule a Conversation
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <SectionHeading
+          eyebrow="Featured Work"
+          title="Systems built for scale, reliability, and impact"
+          description="A selection of production platforms I've architected — from event-sourced financial ledgers to HIPAA-compliant healthcare sync engines."
+        />
+
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {featuredProjects.map((project) => (
+            <article
+              key={project.slug}
+              className="flex flex-col rounded-xl border border-border bg-card"
+            >
+              <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
+                  {project.project_category ? (
+                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
+                      {project.project_category.name}
+                    </span>
+                  ) : null}
+              </div>
+
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="text-lg font-bold text-foreground">{project.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {project.techStack.slice(0, 4).map((tech) => (
+                    <span
+                      key={tech.id}
+                      className="rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground"
+                    >
+                      {tech.label}
+                    </span>
+                  ))}
+                </div>
+
+                <Link
+                  to="/projects/$projectId"
+                  params={{ projectId: project.slug }}
+                  className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+                >
+                  Read case study
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-10 text-center">
+          <Link
+            to="/projects"
+            search={{ category: 'all' }}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+          >
+            Explore all projects
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      <section className="border-t border-border bg-muted/40">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="grid gap-8 sm:grid-cols-3">
+            {[
+              { value: '12+', label: 'Years engineering at scale' },
+              { value: '$2.4B', label: 'Annual transaction volume led' },
+              { value: '40+', label: 'Engineers mentored to senior+' },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-xl border border-border bg-card p-6 text-center"
+              >
+                <p className="text-3xl font-bold text-primary">{stat.value}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{stat.label}</p>
+              </div>
             ))}
           </div>
-        )}
-        <a
-          href={`mailto:${profile.email}`}
-          className="mt-8 inline-block rounded-md bg-primary px-5 py-2.5 font-mono text-sm font-medium text-primary-foreground transition-colors hover:bg-accent"
-        >
-          Get in touch
-        </a>
-      </div>
-      
-      <div className="mt-14 flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground lg:mt-0">
-        {profile.socialLinks?.map((s, i) => (
-          <span key={s.id} className="flex items-center gap-3">
-            {i > 0 && <span className="text-border">·</span>}
-            <a href={s.url} className="hover:text-foreground">
-              {s.platform}
-            </a>
-          </span>
-        ))}
-      </div>
-    </aside>
-  )
-}
-
-function About({ bio }: { bio: BlocksContent }) {
-  return (
-    <section id="about" className="scroll-mt-[var(--nav-h)] px-8 py-20 sm:px-14 lg:py-24">
-      <SectionHeading num="01" title="About" />
-      <div className="max-w-2xl text-lg text-foreground">
-        <BlocksRenderer content={bio} />
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   )
 }

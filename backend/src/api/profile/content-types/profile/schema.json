@@ -62,18 +62,27 @@
     "phone": {
       "type": "biginteger"
     },
-    "officeLocation": {
-      "type": "string"
+    "location": {
+      "type": "component",
+      "component": "shared.location",
+      "repeatable": false
     },
     "socialLinks": {
       "type": "component",
       "component": "shared.social-link",
       "repeatable": true
     },
-    "researchInterest": {
+    "engineeringPhilosophy": {
       "type": "component",
-      "component": "shared.tag-item",
-      "repeatable": true
+      "component": "shared.engineering-philosophy",
+      "repeatable": true,
+      "required": true
+    },
+    "skillGroups": {
+      "type": "component",
+      "component": "shared.skill-group",
+      "repeatable": true,
+      "required": true
     },
     "seo": {
       "type": "component",

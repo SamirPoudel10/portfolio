@@ -568,6 +568,40 @@ export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiContactMessageContactMessage
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'contact_messages';
+  info: {
+    description: 'Contact form submissions';
+    displayName: 'Contact Message';
+    pluralName: 'contact-messages';
+    singularName: 'contact-message';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    email: Schema.Attribute.Email & Schema.Attribute.Required;
+    isRead: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::contact-message.contact-message'
+    > &
+      Schema.Attribute.Private;
+    message: Schema.Attribute.Text & Schema.Attribute.Required;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    subject: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiCourseCourse extends Struct.CollectionTypeSchema {
   collectionName: 'courses';
   info: {
@@ -660,17 +694,11 @@ export interface ApiEngineeringWorkEngineeringWork
     draftAndPublish: true;
   };
   attributes: {
-    category: Schema.Attribute.Enumeration<
-      ['hardware', 'software', 'firmware', 'mechanical', 'mixed']
-    > &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'mixed'>;
     completedDate: Schema.Attribute.Date;
     coverImage: Schema.Attribute.Media<'images'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    demoUrl: Schema.Attribute.String;
     description: Schema.Attribute.Blocks;
     featured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     images: Schema.Attribute.Media<'images', true>;
@@ -681,8 +709,11 @@ export interface ApiEngineeringWorkEngineeringWork
       'api::engineering-work.engineering-work'
     > &
       Schema.Attribute.Private;
+    project_category: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::project-category.project-category'
+    >;
     publishedAt: Schema.Attribute.DateTime;
-    repoUrl: Schema.Attribute.String;
     role: Schema.Attribute.String;
     schematic: Schema.Attribute.Media<'files' | 'images'>;
     slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
@@ -755,6 +786,11 @@ export interface ApiProfileProfile extends Struct.SingleTypeSchema {
       Schema.Attribute.Private;
     cvFile: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
     email: Schema.Attribute.Email;
+    engineeringPhilosophy: Schema.Attribute.Component<
+      'shared.engineering-philosophy',
+      true
+    > &
+      Schema.Attribute.Required;
     fullName: Schema.Attribute.String;
     heroImage: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
@@ -763,18 +799,56 @@ export interface ApiProfileProfile extends Struct.SingleTypeSchema {
       'api::profile.profile'
     > &
       Schema.Attribute.Private;
-    officeLocation: Schema.Attribute.String;
+    location: Schema.Attribute.Component<'shared.location', false>;
     phone: Schema.Attribute.BigInteger;
     profileImage: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios'
     >;
     publishedAt: Schema.Attribute.DateTime;
-    researchInterest: Schema.Attribute.Component<'shared.tag-item', true>;
     seo: Schema.Attribute.Component<'shared.seo', true>;
     shortBio: Schema.Attribute.Text;
+    skillGroups: Schema.Attribute.Component<'shared.skill-group', true> &
+      Schema.Attribute.Required;
     socialLinks: Schema.Attribute.Component<'shared.social-link', true>;
     tagLine: Schema.Attribute.String;
     title: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiProjectCategoryProjectCategory
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'project_categories';
+  info: {
+    displayName: 'projectCategory';
+    pluralName: 'project-categories';
+    singularName: 'project-category';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    color: Schema.Attribute.String;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Blocks;
+    engineering_works: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::engineering-work.engineering-work'
+    >;
+    icon: Schema.Attribute.String;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::project-category.project-category'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    slug: Schema.Attribute.UID<'name'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1448,11 +1522,13 @@ declare module '@strapi/strapi' {
       'api::award.award': ApiAwardAward;
       'api::blog-category.blog-category': ApiBlogCategoryBlogCategory;
       'api::blog.blog': ApiBlogBlog;
+      'api::contact-message.contact-message': ApiContactMessageContactMessage;
       'api::course.course': ApiCourseCourse;
       'api::education.education': ApiEducationEducation;
       'api::engineering-work.engineering-work': ApiEngineeringWorkEngineeringWork;
       'api::experience.experience': ApiExperienceExperience;
       'api::profile.profile': ApiProfileProfile;
+      'api::project-category.project-category': ApiProjectCategoryProjectCategory;
       'api::publication.publication': ApiPublicationPublication;
       'api::research-project.research-project': ApiResearchProjectResearchProject;
       'api::supervision.supervision': ApiSupervisionSupervision;

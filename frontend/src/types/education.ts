@@ -1,6 +1,7 @@
 import type { StrapiEntity } from "./strapiResponse";
 import type { BlocksContent } from "./strapiResponse";
 import type { StrapiMediaSingle } from "./strapiResponse";
+import type { Location } from "./sharedComponent";
 export type EducationDegree =
   | "Phd"
   | "Master"

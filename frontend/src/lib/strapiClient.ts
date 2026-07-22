@@ -8,18 +8,19 @@ export const strapiClient = strapi({
   auth: import.meta.env.VITE_STRAPI_AUTH_TOKEN,
 })
 
-// Collection Types
-export const awardCollection = strapiClient.collection('award')
-export const blogCollection = strapiClient.collection('blog')
-export const blogCategoryCollection = strapiClient.collection('blog-category')
-export const courseCollection = strapiClient.collection('course')
-export const educationCollection = strapiClient.collection('education')
-export const engineeringWorkCollection = strapiClient.collection('engineering-work')
-export const experienceCollection = strapiClient.collection('experience')
-export const publicationCollection = strapiClient.collection('publication')
-export const researchProjectCollection = strapiClient.collection('research-project')
-export const supervisionCollection = strapiClient.collection('supervision')
-export const userCollection = strapiClient.collection('user')
+// Collection Types (plural API IDs per Strapi schema)
+export const awardCollection = strapiClient.collection('awards')
+export const blogCollection = strapiClient.collection('blogs')
+export const blogCategoryCollection = strapiClient.collection('blog-categories')
+export const courseCollection = strapiClient.collection('courses')
+export const educationCollection = strapiClient.collection('educations')
+export const engineeringWorkCollection = strapiClient.collection('engineering-works')
+export const experienceCollection = strapiClient.collection('experiences')
+export const projectCategoryCollection = strapiClient.collection('project-categories')
+export const publicationCollection = strapiClient.collection('publications')
+export const researchProjectCollection = strapiClient.collection('research-projects')
+export const supervisionCollection = strapiClient.collection('supervisions')
+export const userCollection = strapiClient.collection('users')
 
 // Single Types
 export const profileSingle = strapiClient.single('profile')

@@ -25,6 +25,17 @@ export interface SharedCollaborator extends Struct.ComponentSchema {
   };
 }
 
+export interface SharedEngineeringPhilosophy extends Struct.ComponentSchema {
+  collectionName: 'components_shared_engineering_philosophies';
+  info: {
+    displayName: 'engineering-philosophy';
+  };
+  attributes: {
+    description: Schema.Attribute.Text & Schema.Attribute.Required;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
 export interface SharedLocation extends Struct.ComponentSchema {
   collectionName: 'components_shared_locations';
   info: {
@@ -58,6 +69,19 @@ export interface SharedSeo extends Struct.ComponentSchema {
       }>;
     noindex: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     ogImage: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
+  };
+}
+
+export interface SharedSkillGroup extends Struct.ComponentSchema {
+  collectionName: 'components_shared_skill_groups';
+  info: {
+    displayName: 'skill-group';
+  };
+  attributes: {
+    category: Schema.Attribute.String & Schema.Attribute.Required;
+    description: Schema.Attribute.Text & Schema.Attribute.Required;
+    items: Schema.Attribute.Component<'shared.tag-item', true> &
+      Schema.Attribute.Required;
   };
 }
 
@@ -97,8 +121,10 @@ declare module '@strapi/strapi' {
     export interface ComponentSchemas {
       'shared.co-author': SharedCoAuthor;
       'shared.collaborator': SharedCollaborator;
+      'shared.engineering-philosophy': SharedEngineeringPhilosophy;
       'shared.location': SharedLocation;
       'shared.seo': SharedSeo;
+      'shared.skill-group': SharedSkillGroup;
       'shared.social-link': SharedSocialLink;
       'shared.tag-item': SharedTagItem;
     }

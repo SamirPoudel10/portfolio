@@ -1,20 +1,25 @@
-import type { StrapiEntity, StrapiMedia, BlocksContent } from "./strapiResponse";
+import type { StrapiEntity, StrapiMedia, StrapiMediaSingle, BlocksContent } from "./strapiResponse";
 
-export type EngineeringWorkCategory = "hardware" | "software" | "firmware" | "mechanical" | "mixed";
+export interface ProjectCategory extends StrapiEntity {
+  name: string;
+  slug: string;
+  description: BlocksContent;
+  color: string;
+  icon: string;
+  engineering_works: EngineeringWorks[];
+}
 
 export interface EngineeringWorks extends StrapiEntity {
   title: string;
   slug: string;
-  category: EngineeringWorkCategory;
+  project_category: ProjectCategory | null;
   summary: string;
   description: BlocksContent;
   techStack: { id: number; label: string }[];
   role: string;
   images: StrapiMedia[];
   coverImage: StrapiMedia;
-  repoUrl: string;
-  demoUrl: string;
-  schematic: StrapiMedia;
+  schematic: StrapiMediaSingle;
   completedDate: string;
   isOngoing: boolean;
   featured: boolean;

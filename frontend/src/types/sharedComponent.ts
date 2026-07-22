@@ -55,3 +55,16 @@ export interface TagItem {
   id: number;
   label: string;
 }
+
+export interface EngineeringPhilosophy {
+  id: number;
+  title: string;
+  description: string;
+}
+
+export interface SkillGroup {
+  id: number;
+  category: string;
+  description: string;
+  items: TagItem[];
+}

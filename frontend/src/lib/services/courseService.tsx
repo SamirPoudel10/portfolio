@@ -1,12 +1,17 @@
-// lib/services/courseService.ts
-import { strapiClient } from "../strapiClient"
-import type { Course } from "../../types/course"
+import type { Course } from '../../types/course'
+import { courseCollection } from '../strapiClient'
 
 export const CourseService = {
   async getAll(): Promise<Course[]> {
-    const res = await strapiClient
-      .collection("courses")
-      .find({ sort: ["year:desc"] })
-    return res.data as unknown as Course[]
+    try {
+      const res = await courseCollection.find({
+        sort: ['year:desc'],
+        populate: '*',
+      })
+      return res.data as unknown as Course[]
+    } catch (error) {
+      console.error('Failed to fetch courses:', error)
+      throw error
+    }
   },
 }

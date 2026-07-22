@@ -1,5 +1,5 @@
 import type { BlocksContent, StrapiEntity, StrapiMediaSingle } from "./strapiResponse";
-import type { SocialLink, TagItem, Seo, Location } from "./sharedComponent";
+import type { EngineeringPhilosophy, Location, SocialLink, SkillGroup, Seo } from "./sharedComponent";
 
 export interface Profile extends StrapiEntity {
   fullName: string;
@@ -11,14 +11,10 @@ export interface Profile extends StrapiEntity {
   heroImage: StrapiMediaSingle;
   cvFile: StrapiMediaSingle;
   email: string;
-  phone: number; // biginteger
-  /** 
-   * Updated to match schema: 'location' component 
-   * repeatable: true in schema results in an array
-   */
-  location: Location[]; 
+  phone: number | string; // biginteger from Strapi
+  location: Location | null;
   socialLinks: SocialLink[];
-  /** Corrected from 'researchInterestes' to 'researchInterest' per schema */
-  researchInterest: TagItem[];
+  engineeringPhilosophy: EngineeringPhilosophy[];
+  skillGroups: SkillGroup[];
   seo: Seo[];
 }

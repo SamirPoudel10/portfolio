@@ -1,99 +1,132 @@
-import { Link } from "@tanstack/react-router";
-import { 
-  FaGithub, 
-  FaLinkedin, 
-  FaXTwitter, 
-} from "react-icons/fa6";
-// Data configuration
-const footerLinks = [
-  {
-    title: "Navigation",
-    links: [
-      { to: "/", label: "Home" },
-      { to: "/about", label: "About" },
-      { to: "/project", label: "Projects" },
-      { to: "/blog", label: "Blogs" },
-      { to: "/contact", label: "Contact" },
-    ],
-  },
-];
+import { Link } from '@tanstack/react-router'
+import { MapPin } from 'lucide-react'
+import { FaGithub, FaLinkedin, FaXTwitter } from 'react-icons/fa6'
+import { formatProfileLocation } from '../../lib/locationUtils'
+import { useProfile } from '../../lib/useProfile'
 
-function Footer() {
-  const currentYear = new Date().getFullYear();
+const socialIcons = {
+  github: FaGithub,
+  linkedin: FaLinkedin,
+  twitter: FaXTwitter,
+} as const
+
+export function Footer() {
+  const year = new Date().getFullYear()
+  const profile = useProfile()
+  const fullName = profile?.fullName ?? 'Portfolio'
+  const title = profile?.title ?? ''
+  const email = profile?.email ?? ''
+  const socialLinks = profile?.socialLinks ?? []
+  const locationLabel = formatProfileLocation(profile?.location)
 
   return (
-    <footer className="border-t border-border bg-background">
-      <div className="mx-auto max-w-[1126px] px-6 py-10 md:py-16">
-        {/* Top Section */}
-        <div className="flex flex-col gap-10 md:flex-row md:justify-between md:gap-6">
-          
-          {/* Brand Column */}
-          <div className="flex flex-col items-start gap-3 max-w-xs">
-            <Link to="/" className="flex items-center gap-3 no-underline">
-              <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary">
-                JD
-              </div>
-              <span className="font-sans text-[17px] font-bold tracking-tight text-primary">
-                Your Name
-              </span>
-            </Link>
-            <p className="m-0 mt-2 text-[14px] leading-relaxed text-foreground opacity-80">
-              Building digital experiences with passion, curiosity, and modern technology.
-            </p>
+    <footer className="border-t border-border bg-card">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-3">
+            <p className="text-lg font-bold text-foreground">{fullName}</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">{title}</p>
+            {locationLabel ? (
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                {locationLabel}
+              </p>
+            ) : null}
           </div>
 
-          {/* Links & Socials Grid */}
-          <div className="flex gap-16 sm:gap-24">
-            {footerLinks.map((group) => (
-              <div key={group.title} className="flex flex-col gap-3">
-                <h3 className="m-0 text-[14px] font-bold uppercase tracking-wider text-foreground">
-                  {group.title}
-                </h3>
-                <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                  {group.links.map((link) => (
-                    <li key={link.to}>
-                      <Link
-                        to={link.to}
-                        className="text-[14px] font-medium text-foreground no-underline transition-colors hover:text-primary"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <nav aria-label="Footer navigation" className="space-y-3">
+            <p className="text-sm font-semibold uppercase tracking-wider text-foreground">Navigate</p>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li>
+                <Link to="/about" className="transition-colors hover:text-primary">
+                  About
+                </Link>
+              </li>
+              <li>
+                <Link to="/projects" search={{ category: 'all' }} className="transition-colors hover:text-primary">
+                  Projects
+                </Link>
+              </li>
+              <li>
+                <Link to="/experience" className="transition-colors hover:text-primary">
+                  Experience
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog" search={{ category: 'all' }} className="transition-colors hover:text-primary">
+                  Blog
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="transition-colors hover:text-primary">
+                  Contact
+                </Link>
+              </li>
+            </ul>
+          </nav>
+
+          <nav aria-label="Academic navigation" className="space-y-3">
+            <p className="text-sm font-semibold uppercase tracking-wider text-foreground">Research and Academia</p>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li>
+                <Link to="/research" className="transition-colors hover:text-primary">
+                  Overview
+                </Link>
+              </li>
+              <li>
+                <Link to="/publications" search={{ type: 'all' }} className="transition-colors hover:text-primary">
+                  Publications
+                </Link>
+              </li>
+              <li>
+                <Link to="/courses" className="transition-colors hover:text-primary">
+                  Courses
+                </Link>
+              </li>
+              <li>
+                <Link to="/supervision" className="transition-colors hover:text-primary">
+                  Supervision
+                </Link>
+              </li>
+            </ul>
+          </nav>
+
+          <div className="space-y-3">
+            <p className="text-sm font-semibold uppercase tracking-wider text-foreground">Connect</p>
+            <div className="flex gap-3">
+              {socialLinks.map((link) => {
+                const platform = link.platform.trim() as keyof typeof socialIcons
+                const Icon = socialIcons[platform as 'github' | 'linkedin' | 'twitter']
+                if (!Icon) return null
+
+                return (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={platform}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </a>
+                )
+              })}
+            </div>
+            <a
+              href={`mailto:${email}`}
+              className="block text-sm text-muted-foreground transition-colors hover:text-primary"
+            >
+              {email}
+            </a>
           </div>
         </div>
 
-        {/* Divider */}
-        <hr className="my-8 border-0 border-t border-border" />
-
-        {/* Bottom Section */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="m-0 text-[13px] text-foreground opacity-70">
-            &copy; {currentYear} Your Name. All rights reserved.
-          </p>
-          
-          {/* Social Icons (Row) */}
-          <div className="flex gap-4">
-             {[
-               { icon: FaGithub, href: "#" },
-               { icon: FaLinkedin, href: "#" },
-               { icon: FaXTwitter, href: "#" }
-             ].map((social, i) => {
-               const Icon = social.icon;
-               return (
-                 <a key={i} href={social.href} className="text-foreground/70 hover:text-primary transition-colors">
-                   <Icon size={18} />
-                 </a>
-               )
-             })}
-          </div>
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 text-sm text-muted-foreground sm:flex-row">
+          <p>© {year} {fullName}. All rights reserved.</p>
+          <p>Built with React, TanStack Router & Tailwind CSS</p>
         </div>
       </div>
     </footer>
-  );
+  )
 }
-
-export default Footer;
