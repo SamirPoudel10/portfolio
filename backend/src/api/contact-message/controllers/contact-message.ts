@@ -23,7 +23,7 @@ export default factories.createCoreController('api::contact-message.contact-mess
     const cleanedSubject = subject.trim();
     const cleanedMessage = message.trim();
 
-    // 1. Save message to Database
+    // 1. Save message to database
     let savedEntry;
     try {
       savedEntry = await strapi.documents('api::contact-message.contact-message').create({
@@ -35,19 +35,33 @@ export default factories.createCoreController('api::contact-message.contact-mess
           isRead: false,
         },
       });
-      strapi.log.info("DATa saved to database")
+      strapi.log.info('Contact message saved to database.');
     } catch (err) {
       strapi.log.error('Failed to save contact message to database:', err);
       return ctx.internalServerError('Could not save your message. Please try again later.');
     }
 
-    // 2. Target email address configuration (send to contact@samirsharmapoudel.com.np)
+    // 2. Email routing config
     const recipientEmail = process.env.NOTIFICATION_EMAIL || 'contact@samirsharmapoudel.com.np';
     const senderEmail = process.env.DEFAULT_FROM || 'noreply@samirsharmapoudel.com.np';
 
-    // 3. Send email using Strapi's Email Plugin (which reads provider & credentials from config/plugins.ts)
+    // 3. Send email via Strapi's email plugin (Resend HTTP provider — works on Render free tier)
     let emailSent = false;
     let emailNote = '';
+
+    const htmlBody = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff;">
+        <h2 style="color: #1e293b; margin-top: 0; font-size: 20px; font-weight: 700;">New Portfolio Contact Message</h2>
+        <div style="background-color: #f8fafc; border-left: 4px solid #2563eb; padding: 16px; margin: 16px 0; border-radius: 6px;">
+          <p style="margin: 0 0 8px 0; color: #334155;"><strong>From:</strong> ${cleanedName} (&lt;<a href="mailto:${cleanedEmail}" style="color: #2563eb; text-decoration: none;">${cleanedEmail}</a>&gt;)</p>
+          <p style="margin: 0; color: #334155;"><strong>Subject:</strong> ${cleanedSubject}</p>
+        </div>
+        <h3 style="color: #475569; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px; margin-bottom: 8px;">Message Content</h3>
+        <div style="background: #ffffff; padding: 16px; border: 1px solid #cbd5e1; border-radius: 8px; white-space: pre-wrap; color: #1e293b; font-size: 15px; line-height: 1.6;">${cleanedMessage}</div>
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0 16px 0;" />
+        <p style="font-size: 12px; color: #94a3b8; margin: 0;">This email was sent automatically from your portfolio contact form (<a href="https://samirsharmapoudel.com.np" style="color: #64748b;">samirsharmapoudel.com.np</a>) and saved to your database.</p>
+      </div>
+    `;
 
     try {
       await strapi.plugin('email').service('email').send({
@@ -56,27 +70,15 @@ export default factories.createCoreController('api::contact-message.contact-mess
         replyTo: cleanedEmail,
         subject: `[Portfolio Contact] ${cleanedSubject}`,
         text: `New contact form submission:\n\nName: ${cleanedName}\nEmail: ${cleanedEmail}\nSubject: ${cleanedSubject}\n\nMessage:\n${cleanedMessage}`,
-        html: `
-          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff;">
-            <h2 style="color: #1e293b; margin-top: 0; font-size: 20px; font-weight: 700;">New Portfolio Contact Message</h2>
-            <div style="background-color: #f8fafc; border-left: 4px solid #2563eb; padding: 16px; margin: 16px 0; border-radius: 6px;">
-              <p style="margin: 0 0 8px 0; color: #334155;"><strong>From:</strong> ${cleanedName} (&lt;<a href="mailto:${cleanedEmail}" style="color: #2563eb; text-decoration: none;">${cleanedEmail}</a>&gt;)</p>
-              <p style="margin: 0; color: #334155;"><strong>Subject:</strong> ${cleanedSubject}</p>
-            </div>
-            <h3 style="color: #475569; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px; margin-bottom: 8px;">Message Content</h3>
-            <div style="background: #ffffff; padding: 16px; border: 1px solid #cbd5e1; border-radius: 8px; white-space: pre-wrap; color: #1e293b; font-size: 15px; line-height: 1.6;">${cleanedMessage}</div>
-            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0 16px 0;" />
-            <p style="font-size: 12px; color: #94a3b8; margin: 0;">This email was sent automatically from your portfolio contact form (<a href="https://samirsharmapoudel.com.np" style="color: #64748b;">samirsharmapoudel.com.np</a>) and saved to your database.</p>
-          </div>
-        `,
+        html: htmlBody,
       });
+
       emailSent = true;
-      strapi.log.info(`Contact message email sent via Strapi Email Plugin config to ${recipientEmail}`);
+      strapi.log.info(`Contact message email sent via Resend to ${recipientEmail}`);
     } catch (err) {
-        strapi.log.error('Email send failed:', err);
-        console.error('RAW ERROR:', err);
-        emailNote = 'Message saved in database, but email delivery failed.';
-      }
+      strapi.log.error('Failed to send contact message email:', err);
+      emailNote = 'Message saved in database, but email delivery failed.';
+    }
 
     return ctx.created({
       data: savedEntry,

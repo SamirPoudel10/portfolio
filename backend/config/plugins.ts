@@ -50,16 +50,11 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
       },
     },
   },
-   email: {
+  email: {
     config: {
-      provider: 'nodemailer',
+      provider: 'resend',
       providerOptions: {
-        host: 'smtp.resend.com',
-        port: 587,
-        auth: {
-          user: 'resend',
-          pass: env('RESEND_API_KEY'),
-        },
+        apiKey: env('RESEND_API_KEY'),
       },
       settings: {
         defaultFrom: env('DEFAULT_FROM'),
