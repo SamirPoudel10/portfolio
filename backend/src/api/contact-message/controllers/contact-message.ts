@@ -1,5 +1,4 @@
 import { factories } from '@strapi/strapi';
-import nodemailer from 'nodemailer';
 
 export default factories.createCoreController('api::contact-message.contact-message', ({ strapi }) => ({
   async create(ctx) {
@@ -24,7 +23,7 @@ export default factories.createCoreController('api::contact-message.contact-mess
     const cleanedSubject = subject.trim();
     const cleanedMessage = message.trim();
 
-    // 1. Save to Database
+    // 1. Save message to Database
     let savedEntry;
     try {
       savedEntry = await strapi.documents('api::contact-message.contact-message').create({
@@ -36,77 +35,48 @@ export default factories.createCoreController('api::contact-message.contact-mess
           isRead: false,
         },
       });
+      strapi.log.info("DATa saved to database")
     } catch (err) {
       strapi.log.error('Failed to save contact message to database:', err);
       return ctx.internalServerError('Could not save your message. Please try again later.');
     }
 
-    // 2. Fetch destination email (from env or profile entity)
-    let recipientEmail = process.env.NOTIFICATION_EMAIL || process.env.SMTP_TO || process.env.SMTP_USER;
-    if (!recipientEmail) {
-      try {
-        const profile = await strapi.documents('api::profile.profile').findFirst();
-        if (profile?.email) {
-          recipientEmail = profile.email;
-        }
-      } catch (err) {
-        strapi.log.warn('Could not fetch profile email for contact message notification:', err);
-      }
-    }
+    // 2. Target email address configuration (send to contact@samirsharmapoudel.com.np)
+    const recipientEmail = process.env.NOTIFICATION_EMAIL || 'contact@samirsharmapoudel.com.np';
+    const senderEmail = process.env.DEFAULT_FROM || 'noreply@samirsharmapoudel.com.np';
 
-    // 3. Send Email via Nodemailer if SMTP configured
-    const smtpHost = process.env.SMTP_HOST;
-    const smtpPort = parseInt(process.env.SMTP_PORT || '587', 10);
-    const smtpUser = process.env.SMTP_USER;
-    const smtpPass = process.env.SMTP_PASS;
-
+    // 3. Send email using Strapi's Email Plugin (which reads provider & credentials from config/plugins.ts)
     let emailSent = false;
     let emailNote = '';
 
-    if (smtpHost && smtpUser && smtpPass) {
-      try {
-        const transporter = nodemailer.createTransport({
-          host: smtpHost,
-          port: smtpPort,
-          secure: smtpPort === 465, // true for 465, false for other ports
-          auth: {
-            user: smtpUser,
-            pass: smtpPass,
-          },
-        });
-
-        const targetTo = recipientEmail || smtpUser;
-
-        await transporter.sendMail({
-          from: process.env.SMTP_FROM || `"${cleanedName}" <${smtpUser}>`,
-          replyTo: cleanedEmail,
-          to: targetTo,
-          subject: `[Portfolio Contact] ${cleanedSubject}`,
-          text: `New contact form submission:\n\nName: ${cleanedName}\nEmail: ${cleanedEmail}\nSubject: ${cleanedSubject}\n\nMessage:\n${cleanedMessage}`,
-          html: `
-            <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
-              <h2 style="color: #2563eb; margin-top: 0;">New Portfolio Contact Message</h2>
-              <p><strong>From:</strong> ${cleanedName} (&lt;<a href="mailto:${cleanedEmail}">${cleanedEmail}</a>&gt;)</p>
-              <p><strong>Subject:</strong> ${cleanedSubject}</p>
-              <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;" />
-              <p><strong>Message:</strong></p>
-              <div style="background: #f9fafb; padding: 15px; border-radius: 6px; white-space: pre-wrap; color: #374151;">${cleanedMessage}</div>
-              <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0 10px 0;" />
-              <p style="font-size: 12px; color: #6b7280;">This message was submitted via your Portfolio contact form and saved to your Strapi database.</p>
+    try {
+      await strapi.plugin('email').service('email').send({
+        to: recipientEmail,
+        from: senderEmail,
+        replyTo: cleanedEmail,
+        subject: `[Portfolio Contact] ${cleanedSubject}`,
+        text: `New contact form submission:\n\nName: ${cleanedName}\nEmail: ${cleanedEmail}\nSubject: ${cleanedSubject}\n\nMessage:\n${cleanedMessage}`,
+        html: `
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff;">
+            <h2 style="color: #1e293b; margin-top: 0; font-size: 20px; font-weight: 700;">New Portfolio Contact Message</h2>
+            <div style="background-color: #f8fafc; border-left: 4px solid #2563eb; padding: 16px; margin: 16px 0; border-radius: 6px;">
+              <p style="margin: 0 0 8px 0; color: #334155;"><strong>From:</strong> ${cleanedName} (&lt;<a href="mailto:${cleanedEmail}" style="color: #2563eb; text-decoration: none;">${cleanedEmail}</a>&gt;)</p>
+              <p style="margin: 0; color: #334155;"><strong>Subject:</strong> ${cleanedSubject}</p>
             </div>
-          `,
-        });
-
-        emailSent = true;
-        strapi.log.info(`Contact message email sent successfully to ${targetTo}`);
-      } catch (err) {
-        strapi.log.error('Failed to send contact message notification email:', err);
-        emailNote = 'Message saved in database, but email delivery failed. Check SMTP configuration.';
+            <h3 style="color: #475569; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px; margin-bottom: 8px;">Message Content</h3>
+            <div style="background: #ffffff; padding: 16px; border: 1px solid #cbd5e1; border-radius: 8px; white-space: pre-wrap; color: #1e293b; font-size: 15px; line-height: 1.6;">${cleanedMessage}</div>
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0 16px 0;" />
+            <p style="font-size: 12px; color: #94a3b8; margin: 0;">This email was sent automatically from your portfolio contact form (<a href="https://samirsharmapoudel.com.np" style="color: #64748b;">samirsharmapoudel.com.np</a>) and saved to your database.</p>
+          </div>
+        `,
+      });
+      emailSent = true;
+      strapi.log.info(`Contact message email sent via Strapi Email Plugin config to ${recipientEmail}`);
+    } catch (err) {
+        strapi.log.error('Email send failed:', err);
+        console.error('RAW ERROR:', err);
+        emailNote = 'Message saved in database, but email delivery failed.';
       }
-    } else {
-      strapi.log.info('SMTP not fully configured in environment variables (SMTP_HOST, SMTP_USER, SMTP_PASS). Message saved in Strapi DB.');
-      emailNote = 'Message saved in database. SMTP configuration required to receive direct emails.';
-    }
 
     return ctx.created({
       data: savedEntry,
